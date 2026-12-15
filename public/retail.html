@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Retail price log – Surat Mandi Rates</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600&display=swap" />
+  <meta name="theme-color" content="#193D30" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap topbar">
+      <a class="brand" href="/">PROUD ROOT</a>
+      <nav class="topnav" aria-label="Main">
+        <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-5.5h3V20h5V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Home</a>
+        <a href="/retail" aria-current="page">Add prices</a>
+        <a href="/shop-rates">Shop rates</a>
+        <a href="/edit-log">Edit log</a>
+      </nav>
+    </div>
+    <div class="wrap">
+      <div>
+        <nav class="crumbs"><a href="/">Home</a> › Add prices</nav>
+        <h1>Retail vs mandi</h1>
+        <p class="sub">Blinkit · Instamart · local retail · local organic, compared with today's wholesale rate</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap item">
+    <div id="banner" class="banner err" hidden></div>
+
+    <section class="panel">
+      <h2>Add prices</h2>
+      <form id="form" class="rform" autocomplete="off">
+        <div class="rrow">
+          <span class="rlabel">Shop</span>
+          <div class="unit seg" id="source" role="group" aria-label="Shop"></div>
+        </div>
+
+        <div class="rrow">
+          <label class="rlabel" for="item">Item</label>
+          <div class="ritem">
+            <input id="item" type="search" list="items" placeholder="Tomato, ટામેટા, bataka…" required />
+            <datalist id="items"></datalist>
+            <div class="quick" id="quick-items"></div>
+          </div>
+        </div>
+
+        <div class="rrow">
+          <label class="rlabel" for="date">Date</label>
+          <div><input id="date" type="date" required class="rdate" /></div>
+        </div>
+
+        <div class="rrow">
+          <span class="rlabel">Prices</span>
+          <div>
+            <div class="rgrid" id="rows" role="table" aria-label="Prices for this item">
+              <div class="rgrid-head" role="row">
+                <span role="columnheader">Type</span><span role="columnheader">Pack</span>
+                <span role="columnheader">₹ paid</span><span role="columnheader">MRP</span>
+                <span role="columnheader" class="num">₹/kg</span><span></span>
+              </div>
+            </div>
+            <div class="rgrid-tools">
+              <button type="button" id="add-row">+ Add a pack</button>
+              <span class="muted small">Rows left without a price are skipped.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rsave">
+          <p id="preview" class="muted"></p>
+          <span id="vendor-note" class="vendor-note" hidden></span>
+          <button type="submit" class="btn-primary" id="save">Save prices</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 id="day-title">Today</h2>
+        <div class="tools">
+          <label class="muted small">Day <input type="date" id="day" /></label>
+          <a class="btn" href="/api/retail.csv">Download CSV</a>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="mini rtable" id="day-table"></table>
+      </div>
+      <p id="day-empty" class="empty" hidden>Nothing logged for this day yet.</p>
+      <p class="muted small">
+        ₹/kg is worked out from the pack size. <b>×</b> = how many times the wholesale mandi rate (Surat APMC modal price, same day or the last report before it).
+        Items sold by piece or bunch show the pack price only.
+      </p>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    Retail prices here are the ones you entered yourself. They stay on this computer (data/mandi.db).
+  </footer>
+
+  <script src="/auth.js" type="module"></script>
+  <script src="/retail.js" type="module"></script>
+</body>
+</html>

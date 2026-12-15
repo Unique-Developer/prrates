@@ -1,0 +1,27 @@
+# Render "Blueprint": in Render choose New → Blueprint and pick this repository.
+# Free plan: the app sleeps after 15 minutes without visits, so set up the keep-awake ping
+# in deploy/RENDER-TURSO.md (step 5). All data lives in Turso; Render's own disk is wiped on restart.
+services:
+  - type: web
+    name: surat-mandi-rates
+    runtime: node
+    plan: free
+    region: singapore          # closest Render region to India
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: TRUST_PROXY
+        value: "1"
+      # Render asks you for these four when you create the service (never put them in this file)
+      - key: DATA_GOV_API_KEY
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false

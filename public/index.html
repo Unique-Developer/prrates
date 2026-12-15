@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Surat Mandi Rates – Today's Sabji Bhav</title>
+  <meta name="description" content="Daily vegetable (sabji) wholesale rates at Surat APMC mandi, from Government of India open data." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600&display=swap" />
+  <meta name="theme-color" content="#193D30" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="Mandi Rates" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap topbar">
+      <a class="brand" href="/">PROUD ROOT</a>
+      <nav class="topnav" aria-label="Main">
+        <a href="/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-5.5h3V20h5V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Home</a>
+        <a href="/retail">Add prices</a>
+        <a href="/shop-rates">Shop rates</a>
+        <a href="/edit-log">Edit log</a>
+      </nav>
+    </div>
+    <div class="wrap">
+      <div>
+        <h1>Surat Mandi Rates</h1>
+        <p class="sub">સુરત શાક માર્કેટ ભાવ · daily wholesale sabji bhav</p>
+      </div>
+      <p id="updated" class="updated"></p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="banner" class="banner" hidden></div>
+    <p id="sync" class="sync" hidden></p>
+
+    <section class="controls" aria-label="Filters">
+      <label><span>Market</span>
+        <select id="market"></select>
+      </label>
+      <label><span>Report date</span>
+        <span class="date-row"><input type="date" id="date" /><button type="button" id="today" class="btn">Today</button></span>
+      </label>
+      <label class="grow"><span>Search</span>
+        <input id="search" type="search" placeholder="Tomato, ભીંડા, bhinda, bit…" autocomplete="off" />
+      </label>
+      <div class="unit" role="group" aria-label="Price unit">
+        <button type="button" data-unit="kg" class="on">₹ / kg</button>
+        <button type="button" data-unit="qtl">₹ / quintal</button>
+      </div>
+    </section>
+
+    <nav class="chips" id="chips" aria-label="Category">
+      <button data-cat="all" class="on">All</button>
+      <button data-cat="veg">Vegetables</button>
+      <button data-cat="leafy">Leafy</button>
+      <button data-cat="fruit">Fruits</button>
+      <button data-cat="grain">Grains &amp; pulses</button>
+      <button data-cat="other">Other</button>
+    </nav>
+
+    <section class="cards" id="summary"></section>
+
+    <section class="table-wrap">
+      <table id="rates">
+        <thead>
+          <tr>
+            <th data-sort="en">Commodity</th>
+            <th data-sort="modal" class="num">Modal price</th>
+            <th class="num">Min – Max</th>
+            <th data-sort="changePct" class="num">Change</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p id="empty" class="empty" hidden></p>
+    </section>
+
+    <p class="note">
+      <b>Modal price</b> is the rate at which most of the day's lots were sold.
+      Prices are wholesale (APMC auction) rates, 1 quintal = 100 kg.
+      Retail prices at your local shop will be higher. Tap any item for its full price history, charts and past dates.
+    </p>
+  </main>
+
+  <footer class="wrap foot">
+    Data: Agmarknet, Directorate of Marketing &amp; Inspection, Ministry of Agriculture &amp; Farmers Welfare,
+    via <a href="https://www.data.gov.in/" target="_blank" rel="noopener">data.gov.in</a>
+    (Government Open Data License – India). Not affiliated with any government body.
+  </footer>
+
+  <script src="app.js" type="module"></script>
+  <script src="/pwa.js" defer></script>
+</body>
+</html>

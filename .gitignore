@@ -1,0 +1,8 @@
+node_modules/
+.env
+# the database, backups and your price log: never commit these
+data/
+backup/
+server-backups/
+.env.turso
+turso-backups/

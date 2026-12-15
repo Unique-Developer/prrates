@@ -1,0 +1,4 @@
+# keep Unix line endings everywhere (shell scripts break on Linux servers with Windows line endings)
+* text=auto eol=lf
+*.png binary
+*.db binary

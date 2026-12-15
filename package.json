@@ -1,0 +1,23 @@
+{
+  "name": "surat-mandi-rates",
+  "version": "1.0.0",
+  "description": "Daily Surat APMC (sabji mandi) vegetable rates from the Government of India open data API (data.gov.in / Agmarknet).",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "node --watch --env-file-if-exists=.env server.js",
+    "verify": "node --env-file-if-exists=.env scripts/verify.js",
+    "backup": "node --env-file-if-exists=.env scripts/backup.js",
+    "import:turso": "node --env-file=.env.turso scripts/import-to-turso.js",
+    "backup:turso": "node --env-file=.env.turso scripts/backup.js",
+    "verify:turso": "node --env-file-if-exists=.env --env-file=.env.turso scripts/verify.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "express": "^5.1.0"
+  }
+}

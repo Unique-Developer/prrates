@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mandi price – Surat Mandi Rates</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600&display=swap" />
+  <meta name="theme-color" content="#193D30" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="Mandi Rates" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap topbar">
+      <a class="brand" href="/">PROUD ROOT</a>
+      <nav class="topnav" aria-label="Main">
+        <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-5.5h3V20h5V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Home</a>
+        <a href="/retail">Add prices</a>
+        <a href="/shop-rates">Shop rates</a>
+        <a href="/edit-log">Edit log</a>
+      </nav>
+    </div>
+    <div class="wrap">
+      <div>
+        <nav class="crumbs" id="crumbs"><a href="/">Home</a></nav>
+        <h1 id="title">Loading…</h1>
+        <p class="sub" id="subtitle"></p>
+      </div>
+      <div class="unit" role="group" aria-label="Price unit">
+        <button type="button" data-unit="kg" class="on">₹ / kg</button>
+        <button type="button" data-unit="qtl">₹ / quintal</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap item" id="main">
+    <div id="banner" class="banner" hidden></div>
+
+    <section class="hero" id="hero"></section>
+
+    <section class="panel">
+      <h2>In short</h2>
+      <ul class="facts" id="facts"></ul>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Price chart</h2>
+        <div class="ranges" id="ranges">
+          <button data-days="30">1M</button>
+          <button data-days="91">3M</button>
+          <button data-days="182">6M</button>
+          <button data-days="365" class="on">1Y</button>
+          <button data-days="1095">3Y</button>
+          <button data-days="0">All</button>
+        </div>
+      </div>
+      <div class="chart-box" id="chart"></div>
+      <p class="muted small" id="chart-note"></p>
+    </section>
+
+    <section class="grid2">
+      <div class="panel">
+        <h2>How the price moved</h2>
+        <table class="mini" id="changes"></table>
+      </div>
+      <div class="panel">
+        <h2>Key numbers</h2>
+        <div class="kv" id="keynums"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>This year vs last year <small class="muted">(monthly average)</small></h2>
+      <div class="chart-box" id="yoy"></div>
+    </section>
+
+    <section class="panel" id="season-panel">
+      <h2>Which months are cheaper?</h2>
+      <div class="chart-box" id="season"></div>
+      <p class="muted small" id="season-note"></p>
+    </section>
+
+    <section class="grid2">
+      <div class="panel">
+        <h2>Varieties on the latest day</h2>
+        <table class="mini" id="varieties"></table>
+      </div>
+      <div class="panel">
+        <h2>Other markets in Surat district</h2>
+        <table class="mini" id="markets"></table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Price on every date</h2>
+        <div class="tools">
+          <label class="muted small">Check a date <input type="date" id="pick" /></label>
+          <a class="btn btn-primary" id="csv" href="#">Download CSV</a>
+        </div>
+      </div>
+      <p id="pick-result" class="pick-result" hidden></p>
+      <table class="mini history" id="history"></table>
+      <div class="pager" id="pager"></div>
+    </section>
+
+    <section class="panel" id="retail-panel">
+      <div class="panel-head">
+        <h2>Retail prices you logged</h2>
+        <div class="tools"><a class="btn" href="/retail">Add a price</a></div>
+      </div>
+      <div class="table-scroll"><table class="mini" id="retail"></table></div>
+      <p class="muted small" id="retail-note"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Cost calculator</h2>
+      <div class="calc">
+        <label>Quantity <input type="number" id="qty" value="10" min="0" step="1" /> kg</label>
+        <div id="calc-out"></div>
+      </div>
+      <p class="muted small">Wholesale value at the latest mandi rates. Retail prices are higher (transport, margins, wastage).</p>
+    </section>
+
+    <section class="panel">
+      <h2 id="related-title">More prices at this market</h2>
+      <div class="links" id="related"></div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    Data: Agmarknet, Directorate of Marketing &amp; Inspection, Ministry of Agriculture &amp; Farmers Welfare,
+    via <a href="https://www.data.gov.in/" target="_blank" rel="noopener">data.gov.in</a>
+    (Government Open Data License – India). Prices are wholesale APMC rates; 1 quintal = 100 kg.
+  </footer>
+
+  <script src="/item.js" type="module"></script>
+  <script src="/pwa.js" defer></script>
+</body>
+</html>
