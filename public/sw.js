@@ -3,7 +3,7 @@
 // - /api/* is network-first, falling back to the last copy seen (rates stay readable offline).
 // - Page navigations are network-first, falling back to the cached shell.
 // Bump VERSION when you change the list below or want every client to refetch the shell.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const SHELL = `shell-${VERSION}`;
 const DATA = 'data-v1';
 const FONTS = 'fonts-v1';

@@ -384,6 +384,8 @@ table.mini a { color: var(--forest); font-weight: 600; }
 .seg button { min-height: 40px; }
 .ritem, .rpack { display: grid; gap: 10px; }
 .rpack { grid-template-columns: 110px 100px 1fr; align-items: center; }
+.new-item { justify-self: start; min-height: 36px; padding: 0 14px; font-size: .875rem; border: 1px dashed var(--forest); color: var(--forest); background: var(--sage-soft); border-radius: var(--r-pill); cursor: pointer; }
+.new-item[hidden] { display: none; }
 .quick { display: flex; gap: 8px; flex-wrap: wrap; }
 .quick button { min-height: 36px; padding: 0 12px; font-size: .8125rem; }
 .rprice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }

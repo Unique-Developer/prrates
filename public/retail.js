@@ -55,6 +55,35 @@ function matchItem(text) {
     ?? null;
 }
 
+/** Name for a new item: spaces tidied, first letter capital ("green garlic" -> "Green garlic"). */
+const newItemName = (text) => text.trim().replace(/\s+/g, ' ').replace(/^./, (c) => c.toUpperCase());
+
+function renderItemList() {
+  $('#items').innerHTML = state.items
+    .map((i) => `<option value="${esc(itemLabel(i))}">${esc(i.roman ? i.roman.split(',')[0] : '')}</option>`).join('');
+}
+
+/** Shows "+ Add … as new item" when the typed name is not in the list. */
+function updateNewItem() {
+  const typed = $('#item').value.trim();
+  const show = !!typed && !matchItem(typed) && !state.readOnly && newItemName(typed).length <= 80;
+  $('#new-item').hidden = !show;
+  if (show) $('#new-item').innerHTML = `+ Add <b>${esc(newItemName(typed))}</b> as new item`;
+}
+
+/** Adds a new item to the list. It is kept for good once a price is saved for it. */
+function createItem() {
+  const name = newItemName($('#item').value);
+  if (!name || matchItem(name)) return;
+  const item = { commodity: name, slug: '', en: name, gu: '', roman: '', category: 'other', used: 0 };
+  state.items.push(item);
+  renderItemList();
+  $('#item').value = itemLabel(item);
+  updateRows();
+  updateVendorNote();
+  rowEls()[0]?.querySelector('.r-price').focus();
+}
+
 function renderQuickItems() {
   const top = state.items.filter((i) => i.used).slice(0, 10);
   const fallback = ['Tomato', 'Potato', 'Onion', 'Ladies finger (Bhindi)', 'Brinjal', 'Green chilli', 'Cauliflower', 'Cabbage', 'Coriander'];
@@ -104,7 +133,8 @@ function updateRows() {
   const n = rowEls().filter((el) => readRow(el).price).length;
   $('#save').textContent = n > 1 ? `Save ${n} prices` : 'Save price';
   const typed = $('#item').value.trim();
-  if (typed && !matchItem(typed)) $('#preview').textContent = 'Pick an item from the suggestions list.';
+  updateNewItem();
+  if (typed && !matchItem(typed)) $('#preview').textContent = 'Not in the list: pick a suggestion, or add it as a new item.';
   else if ($('#preview').dataset.kind !== 'saved') $('#preview').textContent = '';
 }
 
@@ -141,8 +171,7 @@ async function loadItems() {
     $('#save').disabled = true;
     state.readOnly = true;
   }
-  $('#items').innerHTML = d.items
-    .map((i) => `<option value="${esc(itemLabel(i))}">${esc(i.roman ? i.roman.split(',')[0] : '')}</option>`).join('');
+  renderItemList();
   segmented($('#source'), d.sources, state.source, (k) => { state.source = k; localStorage.retailSource = k; rowsForShop(k); updateVendorNote(); });
   renderQuickItems();
   rowsForShop(state.source);
@@ -159,6 +188,11 @@ function bindForm() {
     updateVendorNote();
     rowEls()[0]?.querySelector('.r-price').focus();
   };
+  $('#new-item').onclick = createItem;
+  $('#item').addEventListener('keydown', (e) => {
+    // Enter on a name that is not in the list adds it, instead of trying to save
+    if (e.key === 'Enter' && !$('#new-item').hidden) { e.preventDefault(); createItem(); }
+  });
   $('#item').addEventListener('input', () => { delete $('#preview').dataset.kind; updateRows(); updateVendorNote(); });
   $('#date').addEventListener('change', updateVendorNote);
   $('#rows').addEventListener('input', updateRows);
@@ -181,7 +215,7 @@ function bindForm() {
   $('#form').onsubmit = async (e) => {
     e.preventDefault();
     const item = matchItem($('#item').value);
-    if (!item) { showError('Choose the item from the suggestions list, so it can be matched with the mandi rate.'); $('#item').focus(); return; }
+    if (!item) { showError('Choose the item from the suggestions list, or tap "+ Add as new item".'); $('#item').focus(); return; }
     const all = rowEls().map(readRow);
     const filled = all.filter((r) => r.price);
     if (!filled.length) { showError('Type at least one price.'); rowEls()[0]?.querySelector('.r-price').focus(); return; }
