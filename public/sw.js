@@ -3,7 +3,7 @@
 // - /api/* is network-first, falling back to the last copy seen (rates stay readable offline).
 // - Page navigations are network-first, falling back to the cached shell.
 // Bump VERSION when you change the list below or want every client to refetch the shell.
-const VERSION = 'v6';
+const VERSION = 'v7';
 const SHELL = `shell-${VERSION}`;
 const DATA = 'data-v1';
 const FONTS = 'fonts-v1';
@@ -69,6 +69,7 @@ async function networkFirst(req, cacheName, fallbackPath) {
   } catch (err) {
     const hit = await cache.match(req, { ignoreSearch: !!fallbackPath })
       ?? (fallbackPath && (await caches.match(fallbackPath)));
+    if (hit && !fallbackPath) return markOffline(hit);
     if (hit) return hit;
     if (!fallbackPath) {
       return new Response(JSON.stringify({ error: 'You are offline and this data has not been saved yet.' }), {
@@ -86,6 +87,13 @@ async function staleWhileRevalidate(req, cacheName) {
     .then((res) => { if (res.ok || res.type === 'opaque') cache.put(req, res.clone()); return res; })
     .catch(() => hit ?? Response.error());
   return hit ?? fresh;
+}
+
+// Tags a saved API copy so the page can say "server unreachable" instead of trusting old status.
+async function markOffline(res) {
+  const headers = new Headers(res.headers);
+  headers.set('X-Offline-Copy', '1');
+  return new Response(await res.blob(), { status: res.status, statusText: res.statusText, headers });
 }
 
 function stripQuery(req) {

@@ -45,13 +45,24 @@ async function api(path) {
 
 async function init() {
   document.querySelectorAll('.unit button').forEach((b) => b.classList.toggle('on', b.dataset.unit === view.unit));
-  const status = await api('/api/status');
+  let status;
+  try {
+    const res = await fetch('/api/status');
+    if (!res.ok) throw new Error(`/api/status → ${res.status}`);
+    status = await res.json();
+    status.offline = view.offline = res.headers.get('X-Offline-Copy') === '1';
+  } catch {
+    showBanner('<b>Could not reach the app server.</b> Is it running? Start it with <code>npm start</code>, then refresh.', true);
+    return;
+  }
   if (!status.sync || !status.totals) {
     showBanner('<b>The server is running an older version of the app.</b> Stop it (Ctrl+C in its terminal) and start it again with <code>npm start</code>.', true);
     return;
   }
 
-  if (status.mode === 'demo') {
+  if (status.offline) {
+    showBanner('<b>Could not reach the app server.</b> You are offline or it is stopped, so these are the last saved rates. Refresh once it is back.', true);
+  } else if (status.mode === 'demo') {
     showBanner('<b>Demo data.</b> These prices are made up so you can see the design. Add your free data.gov.in API key to <code>.env</code> to show real Surat rates (see README).');
   } else if (status.sync.lastError && (!status.sync.lastSuccess || status.sync.lastError.at > status.sync.lastSuccess)) {
     const why = status.sync.lastError.message ? ` (${esc(status.sync.lastError.message)})` : '';
@@ -225,4 +236,7 @@ ui.tbody.addEventListener('click', (e) => {
   if (tr) location.href = tr.dataset.href;
 });
 
-init().catch((err) => showBanner(`<b>Error:</b> ${esc(err.message)}`, true));
+init().catch((err) => {
+  // Offline: the "could not reach the app server" banner already explains the missing data.
+  if (!view.offline) showBanner(`<b>Error:</b> ${esc(err.message)}`, true);
+});
