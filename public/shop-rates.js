@@ -17,7 +17,9 @@ async function refresh(f) {
       + (d.truncated ? ' (showing the newest 3,000; narrow the dates to see the rest)' : '');
     $('#empty').hidden = d.entries.length > 0;
     $('#avg-panel').hidden = d.entries.length === 0;
+    $('#diff-panel').hidden = d.entries.length === 0;
     renderAverages(d);
+    $('#diff').innerHTML = diffTable(d.entries, d.sources);
     renderDays(d);
   } catch (err) {
     showError(err.message);
@@ -56,6 +58,53 @@ function renderAverages(d) {
     }).join('')}</tbody>`;
 }
 
+// ---------- shop vs mandi: only items with both a ₹/kg shop price and a mandi rate that day ----------
+const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+const signed = (v) => `${v >= 0 ? '+' : '−'}${rs(Math.abs(v).toFixed(2))}`;
+
+function diffStats(entries) {
+  const byShop = new Map();
+  for (const e of entries) {
+    if (!e.perKg || !e.mandi?.perKg) continue; // not comparable: pack price only, or no mandi rate that day
+    const shop = byShop.get(e.source) ?? byShop.set(e.source, new Map()).get(e.source);
+    const k = `${e.en}|${e.variety}`;
+    const it = shop.get(k) ?? shop.set(k, { en: e.en, varietyLabel: e.varietyLabel, shop: [], mandi: [] }).get(k);
+    it.shop.push(e.perKg);
+    it.mandi.push(e.mandi.perKg);
+  }
+  // Per shop: average each matched item first, then average those item averages
+  return SHOP_ORDER.filter((s) => byShop.has(s)).map((source) => {
+    const items = [...byShop.get(source).values()].map((it) => ({ ...it, shopAvg: mean(it.shop), mandiAvg: mean(it.mandi) }));
+    return { source, items, shopAvg: mean(items.map((i) => i.shopAvg)), mandiAvg: mean(items.map((i) => i.mandiAvg)) };
+  });
+}
+
+function diffTable(entries, sources) {
+  const rows = diffStats(entries);
+  if (!rows.length) return '<p class="muted small">No matched items: none of these prices have both a ₹/kg rate and a mandi rate on the same day.</p>';
+  const line = (label, n, title, shopAvg, mandiAvg, cls = '') => {
+    const diff = shopAvg - mandiAvg;
+    return `<tr class="${cls}">
+      <td><b>${esc(label)}</b></td>
+      <td class="num" title="${esc(title)}">${n}</td>
+      <td class="num">${rs(shopAvg.toFixed(2))}</td>
+      <td class="num">${rs(mandiAvg.toFixed(2))}</td>
+      <td class="num"><b class="${diff >= 0 ? 'up' : 'down'}">${signed(diff)}</b></td>
+      <td class="num">${(diff / mandiAvg * 100).toFixed(0)}% <span class="times">${(shopAvg / mandiAvg).toFixed(1)}×</span></td>
+    </tr>`;
+  };
+  const body = rows.map((r) => line(sources[r.source] ?? r.source, r.items.length,
+    r.items.map((i) => `${i.en} (${i.varietyLabel})`).join(', '), r.shopAvg, r.mandiAvg)).join('');
+  const total = rows.length > 1
+    ? line('All shops (avg of averages)', rows.reduce((n, r) => n + r.items.length, 0), 'Average of the shop rows above',
+      mean(rows.map((r) => r.shopAvg)), mean(rows.map((r) => r.mandiAvg)), 'total')
+    : '';
+  return `<div class="table-scroll diff-wrap"><table class="mini diff">
+    <thead><tr><th>Shop</th><th class="num">Matched items</th><th class="num">Avg shop ₹/kg</th><th class="num">Avg mandi ₹/kg</th><th class="num">Difference</th><th class="num">Markup</th></tr></thead>
+    <tbody>${body}${total}</tbody>
+  </table></div>`;
+}
+
 // ---------- one section per day ----------
 function renderDays(d) {
   const byDate = new Map();
@@ -74,6 +123,7 @@ function renderDays(d) {
     let lastItem = '';
     return `<section class="panel">
       <div class="panel-head"><h2>${fmtDate(date, { weekday: 'short' })}</h2><span class="muted small">${list.length} ${list.length === 1 ? 'price' : 'prices'}</span></div>
+      ${diffTable(list, d.sources)}
       <div class="table-scroll"><table class="mini rates-day">
         <thead><tr><th>Item</th><th>Shop</th><th>Type</th><th class="num">Pack</th><th class="num">₹/kg</th><th class="num">Mandi</th><th class="num">×</th></tr></thead>
         <tbody>${list.map((e) => {

@@ -517,3 +517,7 @@ button.sm.danger:hover { background: var(--clay-soft); }
 [data-auth="out"] .rtable button.del,
 [data-auth="out"] .etable .acts,
 [data-auth="out"] .etable th:last-child { display: none; }
+
+/* Shop vs mandi difference tables */
+table.diff tr.total td { border-top: 2px solid var(--line); }
+.diff-wrap + .table-scroll { margin-top: 18px; }
